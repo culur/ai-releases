@@ -15,8 +15,8 @@
 #   AI_RELEASE_BASE_URL  folder holding the archives and checksums.txt; skips the
 #                        menu and AI_INSTALL_VERSION (file:/// works, for testing local builds)
 #
-# The archive keeps its layout: <dir>\bin\ai.exe, <dir>\packages\document-renderer
-# and <dir>\THIRD_PARTY_NOTICES.txt.
+# The archive keeps its layout: <dir>\bin\ai.exe, <dir>\packages\document-renderer,
+# <dir>\packages\sidecar and <dir>\THIRD_PARTY_NOTICES.txt.
 # Runs on Windows PowerShell 5.1 and PowerShell 7. The script block keeps its
 # variables and preferences out of the caller's session when run through iex.
 
@@ -240,10 +240,15 @@ MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEUFKpBSd/V4tzUXrjIsjILczpMyq4
             $pkgDir = Join-Path $installDir 'packages'
             New-Item -ItemType Directory -Force -Path $binDir, $pkgDir | Out-Null
 
-            # Replace the renderer as a whole so files removed upstream do not linger.
-            $renderer = Join-Path $pkgDir 'document-renderer'
-            if (Test-Path -LiteralPath $renderer) { Remove-Item -LiteralPath $renderer -Recurse -Force }
-            Move-Item -LiteralPath (Join-Path $extract 'packages\document-renderer') -Destination $renderer
+            # Replace each package as a whole so files removed upstream do not linger.
+            # Older releases have no sidecar package: skip what the archive lacks.
+            foreach ($name in 'document-renderer', 'sidecar') {
+                $src = Join-Path $extract "packages\$name"
+                if (-not (Test-Path -LiteralPath $src)) { continue }
+                $dst = Join-Path $pkgDir $name
+                if (Test-Path -LiteralPath $dst) { Remove-Item -LiteralPath $dst -Recurse -Force }
+                Move-Item -LiteralPath $src -Destination $dst
+            }
 
             # A running ai.exe cannot be overwritten but can be renamed: move it aside.
             if (Test-Path -LiteralPath $exe) {

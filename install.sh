@@ -16,8 +16,8 @@
 #   AI_RELEASE_BASE_URL  folder holding the archives and checksums.txt; skips the
 #                        menu and AI_INSTALL_VERSION (file:// works, for testing local builds)
 #
-# The archive keeps its layout: <dir>/bin/ai, <dir>/packages/document-renderer
-# and <dir>/THIRD_PARTY_NOTICES.txt.
+# The archive keeps its layout: <dir>/bin/ai, <dir>/packages/document-renderer,
+# <dir>/packages/sidecar and <dir>/THIRD_PARTY_NOTICES.txt.
 set -eu
 
 REPO="culur/ai-releases"
@@ -221,9 +221,13 @@ tar -xzf "$tmp/$archive" -C "$tmp/extract"
 [ -f "$tmp/extract/bin/ai" ] || fail "archive has no bin/ai"
 
 mkdir -p "$install_dir/bin" "$install_dir/packages"
-# Replace the renderer as a whole so files removed upstream do not linger.
-rm -rf "$install_dir/packages/document-renderer"
-mv "$tmp/extract/packages/document-renderer" "$install_dir/packages/document-renderer"
+# Replace each package as a whole so files removed upstream do not linger.
+# Older releases have no sidecar package: skip what the archive lacks.
+for pkg in document-renderer sidecar; do
+	[ -d "$tmp/extract/packages/$pkg" ] || continue
+	rm -rf "$install_dir/packages/$pkg"
+	mv "$tmp/extract/packages/$pkg" "$install_dir/packages/$pkg"
+done
 # mv over a running binary is safe: the old inode stays alive until it exits.
 mv -f "$tmp/extract/bin/ai" "$install_dir/bin/ai"
 chmod 755 "$install_dir/bin/ai"
