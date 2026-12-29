@@ -4,6 +4,8 @@
 
 `ai` wraps code agent CLIs (Claude Code, Codex, Antigravity) and shells in long-lived terminal sessions, served to a web app by a local daemon.
 
+📖 Web app user guide with screenshots (in Vietnamese): [docs/user-guide.md](docs/user-guide.md).
+
 | Platform                             | Tray                          | Also needed |
 | :----------------------------------- | :---------------------------- | :---------- |
 | 🪟 Windows x64 (ARM64 via emulation) | System tray                   | —           |
@@ -78,7 +80,7 @@ Upgrade, start/stop and uninstall are on the same page. macOS and Windows have n
 
 **Quit** in the tray menu stops the daemon and closes all sessions. To start it again, run `ai` (full path if `bin` is not on `PATH`: `& "$env:LOCALAPPDATA\Programs\culur-ai\bin\ai.exe"` on Windows, `~/.local/share/culur-ai/bin/ai` on macOS). `ai claude`, `ai codex`, `ai agy`, `ai shell` and `ai restart` also start the tray when it is not running. With autostart on, it starts again at the next login.
 
-The daemon listens on port `17700` (`ai config port <port>` to change it). Open the Web UI from the tray menu, or point the web app at `<host>:17700`, then approve the client with `ai clients approve <client-id>`.
+The daemon listens on port `17700` (`ai config port <port>` to change it). Open the Web UI from the tray menu, or point the web app at `<host>:17700`, then pair the browser with a one-time link from `ai invite` (valid 1 hour).
 
 macOS binaries are not signed with an Apple Developer ID yet; the firewall may ask again after each update.
 
@@ -116,7 +118,7 @@ rm -rf ~/.config/culur-ai
 
 Treat `ai` as an open SSH channel into your machine:
 
-- ✅ Approve only your own devices. Check the list with `ai clients list` and remove the rest with `ai clients revoke <client-id>`.
+- ✅ Pair only your own devices. Check the list with `ai clients list` and remove the rest with `ai clients remove <key-id>`.
 - 🚫 Do not expose port `17700` to the internet. Use it on a trusted LAN or a private network such as Tailscale, or limit it with `--bind 127.0.0.1`.
 - 🔐 Keep `~/.config/culur-ai` private, like `~/.ssh`. It holds the TLS key, the signing secret of client tokens and the approved client list.
 - 🔑 Keep the MCP token (`ai mcp token`) secret, like a private key.
